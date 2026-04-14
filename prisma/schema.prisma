@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// YENİLİK: SQLite silindi, Bulut tabanlı PostgreSQL eklendi.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") 
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String?  
+  role      String   @default("PERSONNEL") 
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  stores    Store[]
+}
+
+model Store {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  welcomeMessage String?   @default("Merhaba! Size nasıl yardımcı olabilirim?")
+  primaryColor   String?   @default("#1A1A1A") // YENİLİK: Naar Halı kurumsal siyahı
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  products       Product[]
+}
+
+model Product {
+  id              String         @id @default(cuid())
+  name            String
+  description     String?
+  price           Float?
+  url             String?
+  updatedAt       DateTime       @default(now()) @updatedAt
+  productCode     String?        
+  mainProductCode String?        
+  barcode         String?        
+  quantity        Int?           
+  brand           String?        
+  needsSync       Boolean        @default(true)
+  storeId         String
+  store           Store          @relation(fields: [storeId], references: [id])
+  images          ProductImage[] 
+  createdAt       DateTime       @default(now())
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
